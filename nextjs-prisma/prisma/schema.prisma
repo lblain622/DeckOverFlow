@@ -13,3 +13,53 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model OracleCard {
+  oracleId      String   @id @unique @db.Uuid
+  name          String
+  oracleText    String?
+  typeLine      String
+  cmc           Float?
+  colors        String[]
+  colorIdentity String[]
+  keywords      String[]
+  legalities    Json
+  printings     Card[]
+  rulings       Ruling[]
+
+  @@index([name])
+}
+
+model Card {
+  id              String     @id @db.Uuid
+  oracleId        String     @db.Uuid
+  setCode         String
+  setName         String
+  collectorNumber String
+  rarity          String
+  releasedAt      DateTime?
+  manaCost        String?
+  imageSmall      String?
+  imageNormal     String?
+  imageLarge      String?
+  artist          String?
+  borderColor     String?
+  frame           String?
+  fullArt         Boolean?
+  textless        Boolean?
+  oracle          OracleCard @relation(fields: [oracleId], references: [oracleId], onDelete: Cascade)
+
+  @@index([oracleId])
+  @@index([setCode])
+}
+
+model Ruling {
+  id          String     @id @default(uuid())
+  oracleId    String     @db.Uuid
+  source      String
+  publishedAt DateTime
+  comment     String
+  oracle      OracleCard @relation(fields: [oracleId], references: [oracleId], onDelete: Cascade)
+
+  @@index([oracleId])
+}
